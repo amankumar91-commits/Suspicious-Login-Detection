@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suspicious Login Behaviour Detection System</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --card-bg: rgba(16, 24, 43, 0.85);
+      --border-glow: rgba(0, 240, 255, 0.25);
+      --cyan: #00f0ff;
+      --green: #00ff9d;
+      --amber: #ffb800;
+      --red: #ff3b5c;
+      --text-main: #e6eefc;
+      --text-muted: #8a9bc0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #0f1d3a, var(--bg-dark) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 24px;
+    }
+
+    /* Animated cyber grid background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: -1;
+      animation: gridMove 20s linear infinite;
+    }
+
+    @keyframes gridMove {
+      from { transform: translateY(0); }
+      to { transform: translateY(40px); }
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 20px 26px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.08);
+      margin-bottom: 24px;
+    }
+
+    .title-area {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Radar scanner animation */
+    .radar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+      flex-shrink: 0;
+    }
+
+    .radar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: conic-gradient(from 0deg, rgba(0, 240, 255, 0.65), transparent 45%);
+      animation: spin 2.2s linear infinite;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: var(--cyan);
+      margin-top: 3px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--cyan);
+      background: rgba(0, 240, 255, 0.12);
+      color: var(--cyan);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    button:hover {
+      background: var(--cyan);
+      color: #050a14;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.5);
+      transform: translateY(-1px);
+    }
+
+    button.danger-btn {
+      border-color: var(--red);
+      background: rgba(255, 59, 92, 0.14);
+      color: #ff7a90;
+    }
+
+    button.danger-btn:hover {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(255, 59, 92, 0.5);
+    }
+
+    /* Stats cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 18px 22px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-glow);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .c-cyan { color: var(--cyan); }
+    .c-green { color: var(--green); }
+    .c-amber { color: var(--amber); }
+    .c-red { color: var(--red); }
+
+    /* Main layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 920px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      color: var(--green);
+      background: rgba(0, 255, 157, 0.1);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 1.3s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 1; }
+      50% { transform: scale(1.5); opacity: 0.4; }
+      100% { transform: scale(0.9); opacity: 1; }
+    }
+
+    /* Animated log stream */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .log-item {
+      background: rgba(10, 16, 30, 0.9);
+      border-left: 4px solid var(--green);
+      border-radius: 10px;
+      padding: 14px 16px;
+      animation: slideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition: all 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-25px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    .log-item.MEDIUM {
+      border-left-color: var(--amber);
+      background: rgba(45, 34, 12, 0.45);
+    }
+
+    .log-item.HIGH {
+      border-left-color: var(--red);
+      background: rgba(55, 14, 26, 0.55);
+      box-shadow: 0 0 18px rgba(255, 59, 92, 0.22);
+      animation: slideIn 0.45s ease forwards, alertFlash 1.6s ease-in-out 2;
+    }
+
+    @keyframes alertFlash {
+      0%, 100% { box-shadow: 0 0 12px rgba(255, 59, 92, 0.2); }
+      50% { box-shadow: 0 0 26px rgba(255, 59, 92, 0.65); }
+    }
+
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .user-tag {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .risk-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+
+    .pill-LOW { background: rgba(0, 255, 157, 0.15); color: var(--green); }
+    .pill-MEDIUM { background: rgba(255, 184, 0, 0.2); color: var(--amber); }
+    .pill-HIGH { background: rgba(255, 59, 92, 0.25); color: #ff758f; }
+
+    .log-meta {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .reason-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+      font-size: 0.84rem;
+      color: #ff9eb0;
+    }
+
+    /* Risk bar meter */
+    .meter-wrap {
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      height: 6px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.8s ease;
+    }
+
+    /* Alert summary cards */
+    .alert-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    .alert-card {
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(255, 59, 92, 0.1);
+      border: 1px solid rgba(255, 59, 92, 0.35);
+      animation: slideIn 0.4s ease forwards;
+    }
+
+    .alert-card.medium-card {
+      background: rgba(255, 184, 0, 0.1);
+      border-color: rgba(255, 184, 0, 0.35);
+    }
+
+    .empty-msg {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 30px 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-area">
+      <div class="radar"></div>
+      <div>
+        <h1>Suspicious Login Behaviour Detection System</h1>
+        <div class="subtitle">Real-Time Animated Security Operations Monitor</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button onclick="replayStream()">&#9654; Replay Animated Scan</button>
+      <button class="danger-btn" onclick="simulateAttack()">&#9888; Simulate Cyber Attack</button>
+    </div>
+  </header>
+
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Logs Scanned</div>
+      <div class="stat-value c-cyan" id="stat-total">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Safe Logins</div>
+      <div class="stat-value c-green" id="stat-safe">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Medium Risk</div>
+      <div class="stat-value c-amber" id="stat-medium">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">High Risk Threats</div>
+      <div class="stat-value c-red" id="stat-high">0</div>
+    </div>
+  </section>
+
+  <section class="main-grid">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Live Authentication Stream</h3>
+        <span class="live-badge"><span class="pulse-dot"></span> ACTIVE SCANNER</span>
+      </div>
+      <div class="log-list" id="log-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Threat Alerts &amp; Risk Breakdown</h3>
+        <span style="font-size:0.82rem; color:var(--text-muted);" id="scan-status">Initializing...</span>
+      </div>
+      <div class="alert-feed" id="alert-feed">
+        <div class="empty-msg">Scanning authentication logs...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Data injected automatically by main.py or fallback sample -->
+  <script src="results_data.js"></script>
+  <script>
+    // Complete fallback dataset — all 10 logs — used when results_data.js is unavailable.
+    const fallbackResults = [
+      { log_id: "101", user_id: "user_rahul",  timestamp: "2026-12-01 09:15:00", ip_address: "103.21.58.12",   country: "India",  device: "Chrome_Windows",  status: "SUCCESS", risk_score:  0, risk_level: "LOW",    is_suspicious: false, reasons: [] },
+      { log_id: "102", user_id: "user_rahul",  timestamp: "2026-12-01 14:30:00", ip_address: "103.21.58.12",   country: "India",  device: "Chrome_Windows",  status: "SUCCESS", risk_score:  0, risk_level: "LOW",    is_suspicious: false, reasons: [] },
+      { log_id: "103", user_id: "user_rahul",  timestamp: "2026-12-01 14:45:00", ip_address: "185.220.101.4",  country: "Russia", device: "Unknown_Linux",   status: "SUCCESS", risk_score: 90, risk_level: "HIGH",   is_suspicious: true,  reasons: ["Suspicious device detected (Unknown_Linux)", "Impossible travel: India -> Russia in 0.25 hrs"] },
+      { log_id: "104", user_id: "user_priya",  timestamp: "2026-12-01 10:00:00", ip_address: "49.36.128.45",   country: "India",  device: "Safari_iPhone",   status: "SUCCESS", risk_score:  0, risk_level: "LOW",    is_suspicious: false, reasons: [] },
+      { log_id: "105", user_id: "user_priya",  timestamp: "2026-12-01 23:10:00", ip_address: "49.36.128.45",   country: "India",  device: "Safari_iPhone",   status: "FAILED",  risk_score:  0, risk_level: "LOW",    is_suspicious: false, reasons: [] },
+      { log_id: "106", user_id: "user_priya",  timestamp: "2026-12-01 23:11:00", ip_address: "49.36.128.45",   country: "India",  device: "Safari_iPhone",   status: "FAILED",  risk_score:  0, risk_level: "LOW",    is_suspicious: false, reasons: [] },
+      { log_id: "107", user_id: "user_priya",  timestamp: "2026-12-01 23:12:00", ip_address: "49.36.128.45",   country: "India",  device: "Safari_iPhone",   status: "FAILED",  risk_score: 45, risk_level: "MEDIUM", is_suspicious: true,  reasons: ["High failed attempts (5 in last 1h)"] },
+      { log_id: "108", user_id: "user_amit",   timestamp: "2026-12-02 03:20:00", ip_address: "14.139.82.10",   country: "India",  device: "Firefox_Ubuntu",  status: "SUCCESS", risk_score: 25, risk_level: "MEDIUM", is_suspicious: true,  reasons: ["Unusual login hour (03:20)"] },
+      { log_id: "109", user_id: "user_neha",   timestamp: "2026-12-02 11:05:00", ip_address: "122.161.50.88",  country: "India",  device: "Edge_Windows",    status: "SUCCESS", risk_score:  0, risk_level: "LOW",    is_suspicious: false, reasons: [] },
+      { log_id: "110", user_id: "user_neha",   timestamp: "2026-12-02 11:20:00", ip_address: "45.133.1.99",    country: "Brazil", device: "Tor_Browser",     status: "FAILED",  risk_score: 100, risk_level: "HIGH",  is_suspicious: true,  reasons: ["High failed attempts (4 in last 1h)", "Suspicious device detected (Tor_Browser)", "Impossible travel: India -> Brazil in 0.25 hrs"] }
+    ];
+
+    const dataset = (typeof DETECTION_RESULTS !== "undefined" && DETECTION_RESULTS.length > 0)
+      ? DETECTION_RESULTS
+      : fallbackResults;
+
+    let timers = [];
+    let counts = { total: 0, safe: 0, medium: 0, high: 0 };
+
+    // Sanitize strings before inserting into innerHTML to prevent XSS.
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function updateStats() {
+      document.getElementById("stat-total").textContent = counts.total;
+      document.getElementById("stat-safe").textContent = counts.safe;
+      document.getElementById("stat-medium").textContent = counts.medium;
+      document.getElementById("stat-high").textContent = counts.high;
+    }
+
+    function getBarColor(level) {
+      if (level === "HIGH") return "#ff3b5c";
+      if (level === "MEDIUM") return "#ffb800";
+      return "#00ff9d";
+    }
+
+    function renderLogCard(item) {
+      counts.total++;
+      if (item.risk_level === "HIGH") counts.high++;
+      else if (item.risk_level === "MEDIUM") counts.medium++;
+      else counts.safe++;
+      updateStats();
+
+      const logList = document.getElementById("log-list");
+      const card = document.createElement("div");
+      card.className = `log-item ${item.risk_level}`;
+
+      const reasonsHtml = item.reasons && item.reasons.length > 0
+        ? `<div class="reason-box">&#9888; ${item.reasons.map(escapeHtml).join(" &bull; ")}</div>`
+        : "";
+
+      card.innerHTML = `
+        <div class="log-top">
+          <span class="user-tag">#${item.log_id} &mdash; ${item.user_id}</span>
+          <span class="risk-pill pill-${item.risk_level}">${item.risk_level} (${item.risk_score}/100)</span>
+        </div>
+        <div class="log-meta">
+          <span>&#127760; ${item.country || "Unknown"} (${item.ip_address})</span>
+          <span>&#128187; ${item.device || "Browser"}</span>
+          <span>&#128337; ${item.timestamp}</span>
+        </div>
+        <div class="meter-wrap">
+          <div class="meter-fill" style="background:${getBarColor(item.risk_level)}; width:0%;"></div>
+        </div>
+        ${reasonsHtml}
+      `;
+
+      logList.prepend(card);
+      setTimeout(() => {
+        const fill = card.querySelector(".meter-fill");
+        if (fill) fill.style.width = `${Math.max(item.risk_score, 8)}%`;
+      }, 60);
+
+      if (item.is_suspicious) {
+        const alertFeed = document.getElementById("alert-feed");
+        const empty = alertFeed.querySelector(".empty-msg");
+        if (empty) empty.remove();
+
+        const alertCard = document.createElement("div");
+        alertCard.className = `alert-card ${item.risk_level === "MEDIUM" ? "medium-card" : ""}`;
+        alertCard.innerHTML = `
+          <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:4px;">
+            <span>${item.risk_level === "HIGH" ? "&#128680; CRITICAL ALERT" : "&#9888; WARNING"}: ${item.user_id}</span>
+            <span>Score: ${item.risk_score}</span>
+          </div>
+          <div style="font-size:0.82rem; color:#d6e2ff; margin-bottom:4px;">
+            IP: ${item.ip_address} | Country: ${item.country || "N/A"}
+          </div>
+          <div style="font-size:0.83rem; color:#ff9eb0;">
+            ${item.reasons.map(r => "&bull; " + escapeHtml(r)).join("<br>")}
+          </div>
+        `;
+        alertFeed.prepend(alertCard);
+      }
+    }
+
+    function replayStream() {
+      timers.forEach(t => clearTimeout(t));
+      timers = [];
+      counts = { total: 0, safe: 0, medium: 0, high: 0 };
+      updateStats();
+
+      document.getElementById("log-list").innerHTML = "";
+      document.getElementById("alert-feed").innerHTML = '<div class="empty-msg">Scanning logs in real time...</div>';
+      document.getElementById("scan-status").textContent = "Scanning stream...";
+
+      dataset.forEach((item, idx) => {
+        const timer = setTimeout(() => {
+          renderLogCard(item);
+          if (idx === dataset.length - 1) {
+            document.getElementById("scan-status").textContent = "Scan Complete";
+          }
+        }, idx * 650);
+        timers.push(timer);
+      });
+    }
+
+    function simulateAttack() {
+      const fakeAttacks = [
+        {
+          log_id: String(Math.floor(200 + Math.random() * 700)),
+          user_id: "admin_vikram",
+          timestamp: new Date().toISOString().replace("T", " ").slice(0, 19),
+          ip_address: "194.26.135.88",
+          country: "North Korea",
+          device: "Tor_Browser",
+          status: "FAILED",
+          risk_score: 95,
+          risk_level: "HIGH",
+          is_suspicious: true,
+          reasons: ["High failed attempts (9 in last 1h)", "Suspicious device detected (Tor_Browser)", "Impossible travel: India -> North Korea in 0.10 hrs"]
+        },
+        {
+          log_id: String(Math.floor(200 + Math.random() * 700)),
+          user_id: "user_ananya",
+          timestamp: new Date().toISOString().replace("T", " ").slice(0, 19),
+          ip_address: "91.214.124.19",
+          country: "Ukraine",
+          device: "Unknown_Linux",
+          status: "SUCCESS",
+          risk_score: 85,
+          risk_level: "HIGH",
+          is_suspicious: true,
+          reasons: ["Suspicious device detected (Unknown_Linux)", "Impossible travel: India -> Ukraine in 0.30 hrs"]
+        }
+      ];
+      const attack = fakeAttacks[Math.floor(Math.random() * fakeAttacks.length)];
+      renderLogCard(attack);
+      document.getElementById("scan-status").textContent = "Simulated attack injected";
+    }
+
+    window.onload = replayStream;
+  </script>
+</body>
+</html>

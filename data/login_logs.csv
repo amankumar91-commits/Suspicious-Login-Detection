@@ -1,0 +1,11 @@
+log_id,user_id,timestamp,ip_address,country,device,status,failed_attempts_last_1h
+101,user_rahul,2026-12-01 09:15:00,103.21.58.12,India,Chrome_Windows,SUCCESS,0
+102,user_rahul,2026-12-01 14:30:00,103.21.58.12,India,Chrome_Windows,SUCCESS,0
+103,user_rahul,2026-12-01 14:45:00,185.220.101.4,Russia,Unknown_Linux,SUCCESS,0
+104,user_priya,2026-12-01 10:00:00,49.36.128.45,India,Safari_iPhone,SUCCESS,0
+105,user_priya,2026-12-01 23:10:00,49.36.128.45,India,Safari_iPhone,FAILED,1
+106,user_priya,2026-12-01 23:11:00,49.36.128.45,India,Safari_iPhone,FAILED,2
+107,user_priya,2026-12-01 23:12:00,49.36.128.45,India,Safari_iPhone,FAILED,5
+108,user_amit,2026-12-02 03:20:00,14.139.82.10,India,Firefox_Ubuntu,SUCCESS,0
+109,user_neha,2026-12-02 11:05:00,122.161.50.88,India,Edge_Windows,SUCCESS,0
+110,user_neha,2026-12-02 11:20:00,45.133.1.99,Brazil,Tor_Browser,FAILED,4
